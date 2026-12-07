@@ -1,10 +1,12 @@
-def check(input, current_pos, side_length):
-    vertice_below = tuple(map(sum, zip( current_pos, (0, side_length))))
-    vertice_diagonal = tuple(map(sum, zip( current_pos, (side_length, side_length))))
-    return vertice_below in input and vertice_diagonal in input
+def check(input, current_pos, next_pos):
+    diff_y = next_pos[1] - current_pos[1]
+    diff_x = next_pos[0] - current_pos[0] 
+    vertice_below_current = tuple(map(sum, zip( current_pos, (-diff_y,diff_x))))
+    
+    vertice_below_next = tuple(map(sum, zip( next_pos, (-diff_y,diff_x))))
 
-
-
+    return vertice_below_current in input and vertice_below_next in input and input[vertice_below_next] == '#' and input[vertice_below_current] == '#'
+# two squares are made for each line, as we go over each point, we may only take the lower square to avoid double counting
 
 with open("input.txt", "r", encoding="utf-8") as file:
     values =  file.read().splitlines()
@@ -17,12 +19,13 @@ for y in range(map_size[1]):
         # filter all the hashes
         if values[y][x] == '#':
             input[(x,y)] = values[y][x]
-for key in input:
-    for side_length in range(1,map_size[0]-key[0]):
-        if (key[0] + side_length, key[1]) in input:
-            if(check(input, key, side_length)):
-                #print(key)
-                count += 1
+for key_1 in input:
+    for key2 in input:
+        if key_1 == key2 or input[key2] != '#': continue
+        if check(input, key_1, key2):
+            count += 1
+    input[key_1] = 'Done'
+
 
 
 
@@ -37,3 +40,7 @@ file.close()
 # [current_x][current_y], [current_x + side_length][current_y]
 # [current_x][current_y + side_length], [current_x + side_length][current_y + side_length]
 # 
+# As the sides of a square are perpendicular to each other, 
+# ANY square's other two points can be found by adding/ subtracting the difference in x val/ y val
+# so running over the two points of our side gives current_pos + (-diff_y,diff_x) gives us the points 
+#
