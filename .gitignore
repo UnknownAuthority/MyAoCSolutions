@@ -1,0 +1,12 @@
+# C build artifacts
+*.o
+*.out
+/AoC-2025/Combination
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# Inputs
+*.txt
